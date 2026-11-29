@@ -1,0 +1,12 @@
+{
+  "events": [
+    {"cycle": 250, "value": "M"},
+    {"cycle": 450, "value": "i"},
+    {"cycle": 650, "value": "k"},
+    {"cycle": 850, "value": "h"},
+    {"cycle": 1050, "value": "a"},
+    {"cycle": 1250, "value": "i"},
+    {"cycle": 1450, "value": "l"},
+    {"cycle": 1650, "value": "\n"}
+  ]
+}

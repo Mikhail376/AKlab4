@@ -1,0 +1,189 @@
+schema_version: 1
+name: pipeline_demo
+description: Демонстрация выполнения последовательности инструкций конвейером.
+algorithm:
+  sources:
+  - path: src/pipeline_demo.asm
+    content: |-
+      .section .text
+
+      .global _start
+
+      _start:
+          MOV R0, #1
+          MOV R1, #2
+          MOV R2, #3
+          MOV R3, #4
+          MOV R4, #5
+          MOV R5, #6
+          MOV R6, #7
+          MOV R7, #8
+
+          MOV R0, #9
+          MOV R1, #10
+          MOV R2, #11
+          MOV R3, #12
+          MOV R4, #13
+          MOV R5, #14
+          MOV R6, #15
+          MOV R7, #16
+
+          MOV R0, #17
+          MOV R1, #18
+          MOV R2, #19
+          MOV R3, #20
+          MOV R4, #21
+          MOV R5, #22
+          MOV R6, #23
+          MOV R7, #24
+
+          MOV R0, #25
+          MOV R1, #26
+          MOV R2, #27
+          MOV R3, #28
+          MOV R4, #29
+          MOV R5, #30
+          MOV R6, #31
+          MOV R7, #32
+
+          HALT
+configuration:
+  translator:
+    entry: _start
+    vectors: []
+  simulator:
+    entry_point: null
+    max_cycles: 10000
+    input_events: []
+machine_code:
+  format: CISC-32; 32-bit words; little-endian; address/hex/mnemonic listing
+  listing: |
+    0100 - 0080000201000000 - MOV R0, #1
+    0108 - 0080040202000000 - MOV R1, #2
+    0110 - 0080080203000000 - MOV R2, #3
+    0118 - 00800C0204000000 - MOV R3, #4
+    0120 - 0080100205000000 - MOV R4, #5
+    0128 - 0080140206000000 - MOV R5, #6
+    0130 - 0080180207000000 - MOV R6, #7
+    0138 - 00801C0208000000 - MOV R7, #8
+    0140 - 0080000209000000 - MOV R0, #9
+    0148 - 008004020A000000 - MOV R1, #10
+    0150 - 008008020B000000 - MOV R2, #11
+    0158 - 00800C020C000000 - MOV R3, #12
+    0160 - 008010020D000000 - MOV R4, #13
+    0168 - 008014020E000000 - MOV R5, #14
+    0170 - 008018020F000000 - MOV R6, #15
+    0178 - 00801C0210000000 - MOV R7, #16
+    0180 - 0080000211000000 - MOV R0, #17
+    0188 - 0080040212000000 - MOV R1, #18
+    0190 - 0080080213000000 - MOV R2, #19
+    0198 - 00800C0214000000 - MOV R3, #20
+    01A0 - 0080100215000000 - MOV R4, #21
+    01A8 - 0080140216000000 - MOV R5, #22
+    01B0 - 0080180217000000 - MOV R6, #23
+    01B8 - 00801C0218000000 - MOV R7, #24
+    01C0 - 0080000219000000 - MOV R0, #25
+    01C8 - 008004021A000000 - MOV R1, #26
+    01D0 - 008008021B000000 - MOV R2, #27
+    01D8 - 00800C021C000000 - MOV R3, #28
+    01E0 - 008010021D000000 - MOV R4, #29
+    01E8 - 008014021E000000 - MOV R5, #30
+    01F0 - 008018021F000000 - MOV R6, #31
+    01F8 - 00801C0220000000 - MOV R7, #32
+    0200 - 0080E301 - HALT
+  symbols: |
+    0100 _start
+  memory_image:
+    size_bytes: 65536
+    sha256: 3bad8fe5258a767ad05e7576c3b35e1423419e934efdae2a719561eba3f47700
+    encoding: gzip+base64
+    content: |-
+      H4sIAAAAAAAC/+3SSW4CURBEwXYxuG2mNgYzg4/KXbkI0lfeoiM2uXqbUnUf3bg9u2oneE6r2vY1
+      abusaduhZm13NW97rM+21+rTf6X/Tr9Iv0y/Sr9Ov0k/pP9Jv03/m36Xfp/+L/0h/TH9Kf05/SX9
+      Nf0t/T39I/1/29fYPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      AAAAAAAAAAAAAAAAAAAAAAAAAIg3dUmOkgAAAQA=
+input:
+  events: []
+output:
+  hex: ''
+  utf8: ''
+journal:
+  summary:
+    entry_point: '0x0100'
+    cycles: '69'
+    instructions_completed: '33'
+    fetched_words: '67'
+    memory_stalls: '0'
+    execution_stalls: '0'
+    data_hazard_stalls: '0'
+    branch_flushes: '0'
+    forwarding_events: '0'
+    interrupts_accepted: '0'
+    max_interrupt_depth: '0'
+    input_overruns: '0'
+    output_bytes: '0'
+    halted: 'true'
+    stop_reason: halted
+    output: ''''''
+  excerpt:
+  - CYCLE 000001
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000100 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000002
+  - '  IF    : 0x0100 CODE=0080000201000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000108 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000068
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0200 CODE=0080E301 HALT[WRITEBACK]'
+  - '  REGISTERS: PC=0000020C SP=00010000 FLAGS=00(------) R0=00000019 R1=0000001A R2=0000001B R3=0000001C R4=0000001D
+    R5=0000001E R6=0000001F R7=00000020'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000069
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0200 CODE=0080E301 HALT[HALTED]'
+  - '  REGISTERS: PC=0000020C SP=00010000 FLAGS=00(------) R0=00000019 R1=0000001A R2=0000001B R3=0000001C R4=0000001D
+    R5=0000001E R6=0000001F R7=00000020'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - SIMULATION SUMMARY
+  - entry_point=0x0100
+  - cycles=69
+  - instructions_completed=33
+  - fetched_words=67
+  - memory_stalls=0
+  - execution_stalls=0
+  - data_hazard_stalls=0
+  - branch_flushes=0
+  - forwarding_events=0
+  - interrupts_accepted=0
+  - max_interrupt_depth=0
+  - input_overruns=0
+  - output_bytes=0
+  - halted=true
+  - stop_reason=halted
+  - output=''
+performance:
+  instructions: 33
+  machine_words: 65
+  sequential_baseline_cycles: 164
+  pipeline_cycles: 69
+  speedup: 2.38
+  cpi_sequential: 4.97
+  cpi_pipeline: 2.09

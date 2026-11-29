@@ -1,0 +1,1207 @@
+schema_version: 1
+name: hello_user_name
+description: Запрос имени, чтение символов через TRAP и печать приветствия.
+algorithm:
+  sources:
+  - path: src/hello_user_name.asm
+    content: |
+      .section .text
+
+      .global _start
+      .global input_handler
+
+      _start:
+          EI
+
+          MOV R1, #prompt
+          LDB R2, [R1]
+          INC R1
+
+      print_prompt:
+          CMP R2, #0
+          JZ wait_input
+
+          LDB R0, [R1]
+          OUT PORT[0x84], R0
+
+          INC R1
+          DEC R2
+          JMP print_prompt
+
+      wait_input:
+          MOV R0, [input_done]
+          CMP R0, #0
+          JZ wait_input
+
+          MOV R1, #greeting
+          LDB R2, [R1]
+          INC R1
+
+      print_greeting:
+          CMP R2, #0
+          JZ print_name_start
+
+          LDB R0, [R1]
+          OUT PORT[0x84], R0
+
+          INC R1
+          DEC R2
+          JMP print_greeting
+
+      print_name_start:
+          MOV R1, #name_buffer
+          LDB R2, [R1]
+          INC R1
+
+      print_name:
+          CMP R2, #0
+          JZ print_suffix_start
+
+          LDB R0, [R1]
+          OUT PORT[0x84], R0
+
+          INC R1
+          DEC R2
+          JMP print_name
+
+      print_suffix_start:
+          MOV R1, #suffix
+          LDB R2, [R1]
+          INC R1
+
+      print_suffix:
+          CMP R2, #0
+          JZ done
+
+          LDB R0, [R1]
+          OUT PORT[0x84], R0
+
+          INC R1
+          DEC R2
+          JMP print_suffix
+
+      done:
+          HALT
+
+      input_handler:
+          PUSH R0
+          PUSH R1
+          PUSH R2
+
+          IN R0, PORT[0x80]
+
+          CMP R0, #10
+          JZ input_finished
+
+          MOV R1, #name_buffer
+          LDB R2, [R1]
+
+          CMP R2, #64
+          JZ handler_exit
+
+          INC R1
+          ADD R1, R2
+          STB [R1], R0
+
+          MOV R1, #name_buffer
+          LDB R2, [R1]
+          INC R2
+          STB [R1], R2
+
+          JMP handler_exit
+
+      input_finished:
+          MOV R1, #1
+          MOV [input_done], R1
+
+      handler_exit:
+          POP R2
+          POP R1
+          POP R0
+          IRET
+
+      .section .data
+
+      prompt:
+          .pstr "What is your name?\n"
+
+      greeting:
+          .pstr "Hello, "
+
+      suffix:
+          .pstr "!"
+
+      name_buffer:
+          .byte 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+
+      .align 4
+
+      input_done:
+          .word 0
+configuration:
+  translator:
+    entry: _start
+    vectors:
+    - 1=input_handler
+  simulator:
+    entry_point: null
+    max_cycles: 20000
+    input_events:
+    - cycle: 250
+      value: 65
+    - cycle: 450
+      value: 108
+    - cycle: 650
+      value: 105
+    - cycle: 850
+      value: 99
+    - cycle: 1050
+      value: 101
+    - cycle: 1250
+      value: 10
+machine_code:
+  format: CISC-32; 32-bit words; little-endian; address/hex/mnemonic listing
+  listing: |
+    0100 - 0080E342 - EI
+    0104 - 0080040200400000 - MOV R1, #prompt
+    010C - 00900904 - LDB R2, [R1]
+    0110 - 00800715 - INC R1
+    0114 - 0080081800000000 - CMP R2, #0
+    011C - 0080433140010000 - JZ wait_input
+    0124 - 00900104 - LDB R0, [R1]
+    0128 - 0000A04184000000 - OUT PORT[0x84], R0
+    0130 - 00800715 - INC R1
+    0134 - 00800B16 - DEC R2
+    0138 - 0080433014010000 - JMP print_prompt
+    0140 - 0000010260400000 - MOV R0, [input_done]
+    0148 - 0080001800000000 - CMP R0, #0
+    0150 - 0080433140010000 - JZ wait_input
+    0158 - 0080040214400000 - MOV R1, #greeting
+    0160 - 00900904 - LDB R2, [R1]
+    0164 - 00800715 - INC R1
+    0168 - 0080081800000000 - CMP R2, #0
+    0170 - 0080433194010000 - JZ print_name_start
+    0178 - 00900104 - LDB R0, [R1]
+    017C - 0000A04184000000 - OUT PORT[0x84], R0
+    0184 - 00800715 - INC R1
+    0188 - 00800B16 - DEC R2
+    018C - 0080433068010000 - JMP print_greeting
+    0194 - 008004021E400000 - MOV R1, #name_buffer
+    019C - 00900904 - LDB R2, [R1]
+    01A0 - 00800715 - INC R1
+    01A4 - 0080081800000000 - CMP R2, #0
+    01AC - 00804331D0010000 - JZ print_suffix_start
+    01B4 - 00900104 - LDB R0, [R1]
+    01B8 - 0000A04184000000 - OUT PORT[0x84], R0
+    01C0 - 00800715 - INC R1
+    01C4 - 00800B16 - DEC R2
+    01C8 - 00804330A4010000 - JMP print_name
+    01D0 - 008004021C400000 - MOV R1, #suffix
+    01D8 - 00900904 - LDB R2, [R1]
+    01DC - 00800715 - INC R1
+    01E0 - 0080081800000000 - CMP R2, #0
+    01E8 - 008043310C020000 - JZ done
+    01F0 - 00900104 - LDB R0, [R1]
+    01F4 - 0000A04184000000 - OUT PORT[0x84], R0
+    01FC - 00800715 - INC R1
+    0200 - 00800B16 - DEC R2
+    0204 - 00804330E0010000 - JMP print_suffix
+    020C - 0080E301 - HALT
+    0210 - 0080033A - PUSH R0
+    0214 - 0080073A - PUSH R1
+    0218 - 00800B3A - PUSH R2
+    021C - 0080024080000000 - IN R0, PORT[0x80]
+    0224 - 008000180A000000 - CMP R0, #10
+    022C - 0080433178020000 - JZ input_finished
+    0234 - 008004021E400000 - MOV R1, #name_buffer
+    023C - 00900904 - LDB R2, [R1]
+    0240 - 0080081840000000 - CMP R2, #64
+    0248 - 0080433188020000 - JZ handler_exit
+    0250 - 00800715 - INC R1
+    0254 - 00200410 - ADD R1, R2
+    0258 - 00006405 - STB [R1], R0
+    025C - 008004021E400000 - MOV R1, #name_buffer
+    0264 - 00900904 - LDB R2, [R1]
+    0268 - 00800B15 - INC R2
+    026C - 00206405 - STB [R1], R2
+    0270 - 0080433088020000 - JMP handler_exit
+    0278 - 0080040201000000 - MOV R1, #1
+    0280 - 0010400260400000 - MOV [input_done], R1
+    0288 - 00800B3B - POP R2
+    028C - 0080073B - POP R1
+    0290 - 0080033B - POP R0
+    0294 - 0080E344 - IRET
+    4000 - 135768617420697320796F7572206E616D653F0A - .PSTR "What is your name?\n"
+    4014 - 0748656C6C6F2C20 - .PSTR "Hello, "
+    401C - 0121 - .PSTR "!"
+    401E - 00 - .BYTE 0
+    401F - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    4027 - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    402F - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    4037 - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    403F - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    4047 - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    404F - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    4057 - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    4060 - 00000000 - .WORD 0
+  symbols: |
+    0100 _start
+    0114 1_hello_user_name::print_prompt
+    0114 print_prompt
+    0140 1_hello_user_name::wait_input
+    0140 wait_input
+    0168 1_hello_user_name::print_greeting
+    0168 print_greeting
+    0194 1_hello_user_name::print_name_start
+    0194 print_name_start
+    01A4 1_hello_user_name::print_name
+    01A4 print_name
+    01D0 1_hello_user_name::print_suffix_start
+    01D0 print_suffix_start
+    01E0 1_hello_user_name::print_suffix
+    01E0 print_suffix
+    020C 1_hello_user_name::done
+    020C done
+    0210 input_handler
+    0278 1_hello_user_name::input_finished
+    0278 input_finished
+    0288 1_hello_user_name::handler_exit
+    0288 handler_exit
+    4000 1_hello_user_name::prompt
+    4000 prompt
+    4014 1_hello_user_name::greeting
+    4014 greeting
+    401C 1_hello_user_name::suffix
+    401C suffix
+    401E 1_hello_user_name::name_buffer
+    401E name_buffer
+    4060 1_hello_user_name::input_done
+    4060 input_done
+  memory_image:
+    size_bytes: 65536
+    sha256: 3fdbbe79567a3b8ed7e2f57aa1d95114aaa75559794e47cb81faf36f39e4385c
+    encoding: gzip+base64
+    content: |-
+      H4sIAAAAAAAC/+3QO0oDcRAH4Nk14iMWAR+kEFl7C221cH0U3sBWwUAENeADtNvCwtLCA1h4II8g
+      5CL+N9kmQixt/D4YWGb2N+xOZBGdPP6vangYVSuPMj2/LrSimluNar47nh3tlFndz1oR7wfPo149
+      b6+l2fZKPYssP6uzVUxm0s6VKTvfftnZb7IbU7Kfv2Q/muz6lOxSPj37NcoOs6hmdlM/VTtVXlYx
+      /rfFZsdj/vP75rtlM3vJm51FqxNxMTv5Xjv1697R9kuzY3S+Ttncr72XsqlmUg2PAwAAAAAAAAAA
+      AAAAAAAA4J9ZPu2f3xeXd8XT4OG2uDm/7u0vzp30rq4GW0W26T4AAAAAAAAAAAAAAAAAAAAAAAAA
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPyNbwsU51oAAAEA
+input:
+  events:
+  - cycle: 250
+    value: 65
+  - cycle: 450
+    value: 108
+  - cycle: 650
+    value: 105
+  - cycle: 850
+    value: 99
+  - cycle: 1050
+    value: 101
+  - cycle: 1250
+    value: 10
+output:
+  hex: 5768617420697320796f7572206e616d653f0a48656c6c6f2c20416c69636521
+  utf8: |-
+    What is your name?
+    Hello, Alice!
+journal:
+  summary:
+    entry_point: '0x0100'
+    cycles: '1533'
+    instructions_completed: '578'
+    fetched_words: '1197'
+    memory_stalls: '162'
+    execution_stalls: '162'
+    data_hazard_stalls: '0'
+    branch_flushes: '111'
+    forwarding_events: '141'
+    interrupts_accepted: '6'
+    max_interrupt_depth: '1'
+    input_overruns: '0'
+    output_bytes: '32'
+    halted: 'true'
+    stop_reason: halted
+    output: '''What is your name?\nHello, Alice!'''
+  excerpt:
+  - CYCLE 000001
+  - '  IF    : 0x0100 CODE=0080E342 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000104 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000002
+  - '  IF    : -'
+  - '  ID    : 0x0100 CODE=0080E342 EI[ISSUE]'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000104 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000016
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000057 R1=00004001 R2=00000013 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004001 MDR=00000057'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x57 char=''W'''
+  - CYCLE 000031
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000068 R1=00004002 R2=00000012 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004002 MDR=00000068'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x68 char=''h'''
+  - CYCLE 000046
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000061 R1=00004003 R2=00000011 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004003 MDR=00000061'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x61 char=''a'''
+  - CYCLE 000061
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000074 R1=00004004 R2=00000010 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004004 MDR=00000074'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x74 char=''t'''
+  - CYCLE 000076
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000020 R1=00004005 R2=0000000F R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004005 MDR=00000020'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x20 char='' '''
+  - CYCLE 000091
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000069 R1=00004006 R2=0000000E R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004006 MDR=00000069'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x69 char=''i'''
+  - CYCLE 000106
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000073 R1=00004007 R2=0000000D R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004007 MDR=00000073'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x73 char=''s'''
+  - CYCLE 000121
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000020 R1=00004008 R2=0000000C R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004008 MDR=00000020'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x20 char='' '''
+  - CYCLE 000136
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000079 R1=00004009 R2=0000000B R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004009 MDR=00000079'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x79 char=''y'''
+  - CYCLE 000151
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=0000006F R1=0000400A R2=0000000A R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000400A MDR=0000006F'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x6F char=''o'''
+  - CYCLE 000166
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000075 R1=0000400B R2=00000009 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000400B MDR=00000075'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x75 char=''u'''
+  - CYCLE 000181
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000072 R1=0000400C R2=00000008 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000400C MDR=00000072'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x72 char=''r'''
+  - CYCLE 000196
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000020 R1=0000400D R2=00000007 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000400D MDR=00000020'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x20 char='' '''
+  - CYCLE 000211
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=0000006E R1=0000400E R2=00000006 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000400E MDR=0000006E'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x6E char=''n'''
+  - CYCLE 000226
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000061 R1=0000400F R2=00000005 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000400F MDR=00000061'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x61 char=''a'''
+  - CYCLE 000241
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=0000006D R1=00004010 R2=00000004 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004010 MDR=0000006D'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x6D char=''m'''
+  - CYCLE 000250
+  - '  IF    : 0x011C CODE=0080433140010000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0114 CODE=0080081800000000 CMP[EXECUTE] R2, #0x00000000'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000124 SP=00010000 FLAGS=04(--C---) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004010 MDR=0000006D'
+  - '  INTERRUPTS: state=DRAIN depth=0 pending=1 input_ready=1'
+  - '  IO: INPUT cycle=250 value=0x41 char=''A'''
+  - CYCLE 000254
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000124 SP=00010000 FLAGS=04(--C---) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004010 MDR=0000006D'
+  - '  INTERRUPTS: state=SAVE_PC depth=0 pending=1 input_ready=1'
+  - CYCLE 000255
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000124 SP=0000FFFC FLAGS=04(--C---) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004010 MDR=0000006D'
+  - '  INTERRUPTS: state=SAVE_FLAGS depth=0 pending=1 input_ready=1'
+  - CYCLE 000256
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000124 SP=0000FFF8 FLAGS=04(--C---) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004010 MDR=0000006D'
+  - '  INTERRUPTS: state=LOAD_VECTOR depth=0 pending=1 input_ready=1'
+  - CYCLE 000257
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000210 SP=0000FFF8 FLAGS=04(--C---) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004010 MDR=0000006D'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=1 input_ready=1'
+  - CYCLE 000268
+  - '  IF    : 0x0224 CODE=008000180A000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x021C CODE=0080024080000000 IN[WRITEBACK] R0, PORT[0x80]'
+  - '  REGISTERS: PC=0000022C SP=0000FFEC FLAGS=04(--C---) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFEC MDR=00000003'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=0 input_ready=0'
+  - '  IO: IN port=0x80 value=0x41'
+  - CYCLE 000303
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0294 CODE=0080E344 IRET[WRITEBACK]'
+  - '  REGISTERS: PC=000002A0 SP=0000FFF8 FLAGS=00(------) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=0000006D'
+  - '  INTERRUPTS: state=RESTORE_FLAGS depth=1 pending=0 input_ready=0'
+  - CYCLE 000304
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=000002A0 SP=0000FFFC FLAGS=14(--C-IE) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=0000006D'
+  - '  INTERRUPTS: state=RESTORE_PC depth=1 pending=0 input_ready=0'
+  - CYCLE 000305
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000124 SP=00010000 FLAGS=14(--C-IE) R0=0000006D R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=0000006D'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000311
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=00000065 R1=00004011 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004011 MDR=00000065'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x65 char=''e'''
+  - CYCLE 000326
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=0000003F R1=00004012 R2=00000002 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004012 MDR=0000003F'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x3F char=''?'''
+  - CYCLE 000341
+  - '  IF    : 0x0134 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0130 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x0128 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000138 SP=00010000 FLAGS=14(--C-IE) R0=0000000A R1=00004013 R2=00000001 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004013 MDR=0000000A'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x0A char=''\n'''
+  - CYCLE 000450
+  - '  IF    : 0x0150 CODE=0080433140010000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0148 CODE=0080001800000000 CMP[WRITEBACK] R0, #0x00000000'
+  - '  REGISTERS: PC=00000158 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=DRAIN depth=0 pending=1 input_ready=1'
+  - '  IO: INPUT cycle=450 value=0x6C char=''l'''
+  - CYCLE 000454
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_PC depth=0 pending=1 input_ready=1'
+  - CYCLE 000455
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFFC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_FLAGS depth=0 pending=1 input_ready=1'
+  - CYCLE 000456
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=LOAD_VECTOR depth=0 pending=1 input_ready=1'
+  - CYCLE 000457
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000210 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=1 input_ready=1'
+  - CYCLE 000468
+  - '  IF    : 0x0224 CODE=008000180A000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x021C CODE=0080024080000000 IN[WRITEBACK] R0, PORT[0x80]'
+  - '  REGISTERS: PC=0000022C SP=0000FFEC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFEC MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=0 input_ready=0'
+  - '  IO: IN port=0x80 value=0x6C'
+  - CYCLE 000503
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0294 CODE=0080E344 IRET[WRITEBACK]'
+  - '  REGISTERS: PC=000002A0 SP=0000FFF8 FLAGS=00(------) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_FLAGS depth=1 pending=0 input_ready=0'
+  - CYCLE 000504
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=000002A0 SP=0000FFFC FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_PC depth=1 pending=0 input_ready=0'
+  - CYCLE 000505
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000650
+  - '  IF    : -'
+  - '  ID    : 0x0148 CODE=0080001800000000 CMP[ISSUE] R0, #0x00000000'
+  - '  EX/MEM: 0x0140 CODE=0000010260400000 MOV[MEMORY_READ] R0, [0x4060]'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000150 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=DRAIN depth=0 pending=1 input_ready=1'
+  - '  IO: INPUT cycle=650 value=0x69 char=''i'''
+  - CYCLE 000656
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_PC depth=0 pending=1 input_ready=1'
+  - CYCLE 000657
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFFC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_FLAGS depth=0 pending=1 input_ready=1'
+  - CYCLE 000658
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=LOAD_VECTOR depth=0 pending=1 input_ready=1'
+  - CYCLE 000659
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000210 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=1 input_ready=1'
+  - CYCLE 000670
+  - '  IF    : 0x0224 CODE=008000180A000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x021C CODE=0080024080000000 IN[WRITEBACK] R0, PORT[0x80]'
+  - '  REGISTERS: PC=0000022C SP=0000FFEC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFEC MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=0 input_ready=0'
+  - '  IO: IN port=0x80 value=0x69'
+  - CYCLE 000705
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0294 CODE=0080E344 IRET[WRITEBACK]'
+  - '  REGISTERS: PC=000002A0 SP=0000FFF8 FLAGS=00(------) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_FLAGS depth=1 pending=0 input_ready=0'
+  - CYCLE 000706
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=000002A0 SP=0000FFFC FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_PC depth=1 pending=0 input_ready=0'
+  - CYCLE 000707
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000850
+  - '  IF    : -'
+  - '  ID    : 0x0140 CODE=0000010260400000 MOV[ISSUE] R0, [0x4060]'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000148 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=DRAIN depth=0 pending=1 input_ready=1'
+  - '  IO: INPUT cycle=850 value=0x63 char=''c'''
+  - CYCLE 000855
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000150 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_PC depth=0 pending=1 input_ready=1'
+  - CYCLE 000856
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000150 SP=0000FFFC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_FLAGS depth=0 pending=1 input_ready=1'
+  - CYCLE 000857
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000150 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=LOAD_VECTOR depth=0 pending=1 input_ready=1'
+  - CYCLE 000858
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000210 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=1 input_ready=1'
+  - CYCLE 000869
+  - '  IF    : 0x0224 CODE=008000180A000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x021C CODE=0080024080000000 IN[WRITEBACK] R0, PORT[0x80]'
+  - '  REGISTERS: PC=0000022C SP=0000FFEC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFEC MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=0 input_ready=0'
+  - '  IO: IN port=0x80 value=0x63'
+  - CYCLE 000904
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0294 CODE=0080E344 IRET[WRITEBACK]'
+  - '  REGISTERS: PC=000002A0 SP=0000FFF8 FLAGS=00(------) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_FLAGS depth=1 pending=0 input_ready=0'
+  - CYCLE 000905
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=000002A0 SP=0000FFFC FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_PC depth=1 pending=0 input_ready=0'
+  - CYCLE 000906
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000150 SP=00010000 FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 001050
+  - '  IF    : 0x0158 CODE=0080040214400000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0150 CODE=0080433140010000 JZ[EXECUTE] [0x0140]'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000160 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=DRAIN depth=0 pending=1 input_ready=1'
+  - '  IO: INPUT cycle=1050 value=0x65 char=''e'''
+  - CYCLE 001052
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_PC depth=0 pending=1 input_ready=1'
+  - CYCLE 001053
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFFC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_FLAGS depth=0 pending=1 input_ready=1'
+  - CYCLE 001054
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=LOAD_VECTOR depth=0 pending=1 input_ready=1'
+  - CYCLE 001055
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000210 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=1 input_ready=1'
+  - CYCLE 001066
+  - '  IF    : 0x0224 CODE=008000180A000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x021C CODE=0080024080000000 IN[WRITEBACK] R0, PORT[0x80]'
+  - '  REGISTERS: PC=0000022C SP=0000FFEC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFEC MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=0 input_ready=0'
+  - '  IO: IN port=0x80 value=0x65'
+  - CYCLE 001101
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0294 CODE=0080E344 IRET[WRITEBACK]'
+  - '  REGISTERS: PC=000002A0 SP=0000FFF8 FLAGS=00(------) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_FLAGS depth=1 pending=0 input_ready=0'
+  - CYCLE 001102
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=000002A0 SP=0000FFFC FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_PC depth=1 pending=0 input_ready=0'
+  - CYCLE 001103
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 001250
+  - '  IF    : 0x0150 CODE=0080433140010000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0148 CODE=0080001800000000 CMP[WRITEBACK] R0, #0x00000000'
+  - '  REGISTERS: PC=00000158 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=DRAIN depth=0 pending=1 input_ready=1'
+  - '  IO: INPUT cycle=1250 value=0x0A char=''\n'''
+  - CYCLE 001254
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_PC depth=0 pending=1 input_ready=1'
+  - CYCLE 001255
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFFC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=SAVE_FLAGS depth=0 pending=1 input_ready=1'
+  - CYCLE 001256
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=LOAD_VECTOR depth=0 pending=1 input_ready=1'
+  - CYCLE 001257
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000210 SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004060 MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=1 input_ready=1'
+  - CYCLE 001268
+  - '  IF    : 0x0224 CODE=008000180A000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x021C CODE=0080024080000000 IN[WRITEBACK] R0, PORT[0x80]'
+  - '  REGISTERS: PC=0000022C SP=0000FFEC FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFEC MDR=00000000'
+  - '  INTERRUPTS: state=HANDLER depth=1 pending=0 input_ready=0'
+  - '  IO: IN port=0x80 value=0x0A'
+  - CYCLE 001288
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0294 CODE=0080E344 IRET[WRITEBACK]'
+  - '  REGISTERS: PC=0000029C SP=0000FFF8 FLAGS=05(Z-C---) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_FLAGS depth=1 pending=0 input_ready=0'
+  - CYCLE 001289
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=0000029C SP=0000FFFC FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=RESTORE_PC depth=1 pending=0 input_ready=0'
+  - CYCLE 001290
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000140 SP=00010000 FLAGS=15(Z-C-IE) R0=00000000 R1=00004014 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFF4 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 001312
+  - '  IF    : 0x0188 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0184 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x017C CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=0000018C SP=00010000 FLAGS=14(--C-IE) R0=00000048 R1=00004015 R2=00000007 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004015 MDR=00000048'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x48 char=''H'''
+  - CYCLE 001327
+  - '  IF    : 0x0188 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0184 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x017C CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=0000018C SP=00010000 FLAGS=14(--C-IE) R0=00000065 R1=00004016 R2=00000006 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004016 MDR=00000065'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x65 char=''e'''
+  - CYCLE 001342
+  - '  IF    : 0x0188 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0184 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x017C CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=0000018C SP=00010000 FLAGS=14(--C-IE) R0=0000006C R1=00004017 R2=00000005 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004017 MDR=0000006C'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x6C char=''l'''
+  - CYCLE 001357
+  - '  IF    : 0x0188 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0184 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x017C CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=0000018C SP=00010000 FLAGS=14(--C-IE) R0=0000006C R1=00004018 R2=00000004 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004018 MDR=0000006C'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x6C char=''l'''
+  - CYCLE 001372
+  - '  IF    : 0x0188 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0184 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x017C CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=0000018C SP=00010000 FLAGS=14(--C-IE) R0=0000006F R1=00004019 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004019 MDR=0000006F'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x6F char=''o'''
+  - CYCLE 001387
+  - '  IF    : 0x0188 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0184 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x017C CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=0000018C SP=00010000 FLAGS=14(--C-IE) R0=0000002C R1=0000401A R2=00000002 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000401A MDR=0000002C'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x2C char='','''
+  - CYCLE 001402
+  - '  IF    : 0x0188 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x0184 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x017C CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=0000018C SP=00010000 FLAGS=14(--C-IE) R0=00000020 R1=0000401B R2=00000001 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000401B MDR=00000020'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x20 char='' '''
+  - CYCLE 001429
+  - '  IF    : 0x01C4 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x01C0 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x01B8 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=000001C8 SP=00010000 FLAGS=14(--C-IE) R0=00000041 R1=0000401F R2=00000005 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000401F MDR=00000041'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x41 char=''A'''
+  - CYCLE 001444
+  - '  IF    : 0x01C4 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x01C0 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x01B8 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=000001C8 SP=00010000 FLAGS=14(--C-IE) R0=0000006C R1=00004020 R2=00000004 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004020 MDR=0000006C'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x6C char=''l'''
+  - CYCLE 001459
+  - '  IF    : 0x01C4 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x01C0 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x01B8 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=000001C8 SP=00010000 FLAGS=14(--C-IE) R0=00000069 R1=00004021 R2=00000003 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004021 MDR=00000069'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x69 char=''i'''
+  - CYCLE 001474
+  - '  IF    : 0x01C4 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x01C0 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x01B8 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=000001C8 SP=00010000 FLAGS=14(--C-IE) R0=00000063 R1=00004022 R2=00000002 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004022 MDR=00000063'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x63 char=''c'''
+  - CYCLE 001489
+  - '  IF    : 0x01C4 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x01C0 CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x01B8 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=000001C8 SP=00010000 FLAGS=14(--C-IE) R0=00000065 R1=00004023 R2=00000001 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004023 MDR=00000065'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x65 char=''e'''
+  - CYCLE 001516
+  - '  IF    : 0x0200 CODE=00800B16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x01FC CODE=00800715 INC[EXECUTE] R1'
+  - '  WB    : 0x01F4 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000204 SP=00010000 FLAGS=14(--C-IE) R0=00000021 R1=0000401D R2=00000001 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000401D MDR=00000021'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x21 char=''!'''
+  - CYCLE 001532
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x020C CODE=0080E301 HALT[WRITEBACK]'
+  - '  REGISTERS: PC=00000218 SP=00010000 FLAGS=15(Z-C-IE) R0=00000021 R1=0000401E R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000401D MDR=00000021'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 001533
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x020C CODE=0080E301 HALT[HALTED]'
+  - '  REGISTERS: PC=00000218 SP=00010000 FLAGS=15(Z-C-IE) R0=00000021 R1=0000401E R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000401D MDR=00000021'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - SIMULATION SUMMARY
+  - entry_point=0x0100
+  - cycles=1533
+  - instructions_completed=578
+  - fetched_words=1197
+  - memory_stalls=162
+  - execution_stalls=162
+  - data_hazard_stalls=0
+  - branch_flushes=111
+  - forwarding_events=141
+  - interrupts_accepted=6
+  - max_interrupt_depth=1
+  - input_overruns=0
+  - output_bytes=32
+  - halted=true
+  - stop_reason=halted
+  - output='What is your name?\nHello, Alice!'

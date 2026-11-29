@@ -1,0 +1,158 @@
+schema_version: 1
+name: port_demo
+description: Инструкции IN/OUT для специальных портов ввода и вывода.
+algorithm:
+  sources:
+  - path: src/port_demo.asm
+    content: |2
+
+      .section .TEXT
+
+      .global _start
+
+      _start:
+          IN R0, PORT[0x80]
+          OUT PORT[0x84], R0
+
+          MOV R1, #321
+          OUT PORT[0x84], R1
+
+          HALT
+configuration:
+  translator:
+    entry: _start
+    vectors: []
+  simulator:
+    entry_point: null
+    max_cycles: 1000
+    input_events:
+    - cycle: 1
+      value: P
+machine_code:
+  format: CISC-32; 32-bit words; little-endian; address/hex/mnemonic listing
+  listing: |
+    0100 - 0080024080000000 - IN R0, PORT[0x80]
+    0108 - 0000A04184000000 - OUT PORT[0x84], R0
+    0110 - 0080040241010000 - MOV R1, #321
+    0118 - 0010A04184000000 - OUT PORT[0x84], R1
+    0120 - 0080E301 - HALT
+  symbols: |
+    0100 _start
+  memory_image:
+    size_bytes: 65536
+    sha256: 9019b2227bb9576584d178c293bfa143eac43d9eaa52da918b71392d7d7f9042
+    encoding: gzip+base64
+    content: |-
+      H4sIAAAAAAAC/+3QQQ3AIBBE0S2pgEoCZxwqBG8YaboJKva908z1xxW1zdZnjjXe/Hcbf5Pn/F29
+      EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      AAAAAAAAUMQHoprzDgAAAQA=
+input:
+  events:
+  - cycle: 1
+    value: P
+output:
+  hex: '5041'
+  utf8: PA
+journal:
+  summary:
+    entry_point: '0x0100'
+    cycles: '13'
+    instructions_completed: '5'
+    fetched_words: '11'
+    memory_stalls: '0'
+    execution_stalls: '0'
+    data_hazard_stalls: '0'
+    branch_flushes: '0'
+    forwarding_events: '0'
+    interrupts_accepted: '0'
+    max_interrupt_depth: '0'
+    input_overruns: '0'
+    output_bytes: '2'
+    halted: 'true'
+    stop_reason: halted
+    output: '''PA'''
+  excerpt:
+  - CYCLE 000001
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000100 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=1 input_ready=1'
+  - '  IO: INPUT cycle=1 value=0x50 char=''P'''
+  - CYCLE 000002
+  - '  IF    : 0x0100 CODE=0080024080000000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000108 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=1 input_ready=1'
+  - CYCLE 000005
+  - '  IF    : -'
+  - '  ID    : 0x0108 CODE=0000A04184000000 OUT[ISSUE] PORT[0x84], R0'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0100 CODE=0080024080000000 IN[WRITEBACK] R0, PORT[0x80]'
+  - '  REGISTERS: PC=00000110 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: IN port=0x80 value=0x50'
+  - CYCLE 000007
+  - '  IF    : -'
+  - '  ID    : 0x0110 CODE=0080040241010000 MOV[ISSUE] R1, #0x00000141'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0108 CODE=0000A04184000000 OUT[WRITEBACK] PORT[0x84], R0'
+  - '  REGISTERS: PC=00000118 SP=00010000 FLAGS=00(------) R0=00000050 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x50 char=''P'''
+  - CYCLE 000011
+  - '  IF    : 0x0128 CODE=00000000 FETCH'
+  - '  ID    : 0x0124 CODE=00000000 NOP[ISSUE]'
+  - '  EX/MEM: 0x0120 CODE=0080E301 HALT[EXECUTE]'
+  - '  WB    : 0x0118 CODE=0010A04184000000 OUT[WRITEBACK] PORT[0x84], R1'
+  - '  REGISTERS: PC=0000012C SP=00010000 FLAGS=00(------) R0=00000050 R1=00000141 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x41 char=''A'''
+  - CYCLE 000012
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0120 CODE=0080E301 HALT[WRITEBACK]'
+  - '  REGISTERS: PC=0000012C SP=00010000 FLAGS=00(------) R0=00000050 R1=00000141 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000013
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x0120 CODE=0080E301 HALT[HALTED]'
+  - '  REGISTERS: PC=0000012C SP=00010000 FLAGS=00(------) R0=00000050 R1=00000141 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - SIMULATION SUMMARY
+  - entry_point=0x0100
+  - cycles=13
+  - instructions_completed=5
+  - fetched_words=11
+  - memory_stalls=0
+  - execution_stalls=0
+  - data_hazard_stalls=0
+  - branch_flushes=0
+  - forwarding_events=0
+  - interrupts_accepted=0
+  - max_interrupt_depth=0
+  - input_overruns=0
+  - output_bytes=2
+  - halted=true
+  - stop_reason=halted
+  - output='PA'

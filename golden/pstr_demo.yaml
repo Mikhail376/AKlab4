@@ -1,0 +1,624 @@
+schema_version: 1
+name: pstr_demo
+description: Процедуры работы со статическими Pascal-строками в памяти данных.
+algorithm:
+  sources:
+  - path: src/pstr_demo.asm
+    content: |2-
+
+      .section .TEXT
+
+      .global _start
+      .global pstr_length
+      .global pstr_copy
+      .global pstr_equal
+      .global pstr_concat
+      .global pstr_print
+
+      _start:
+          ; Проверяем длину строки
+          MOV R0, #source
+          CALL pstr_length
+          MOV [length_result], R0
+
+          ; Копируем строку
+          MOV R0, #copy_buffer
+          MOV R1, #source
+          CALL pstr_copy
+
+          ; Проверяем равенство строк
+          MOV R0, #copy_buffer
+          MOV R1, #source
+          CALL pstr_equal
+          MOV [equal_result], R0
+
+          ; Проверяем неравные строки
+          MOV R0, #copy_buffer
+          MOV R1, #other
+          CALL pstr_equal
+          MOV [different_result], R0
+
+          ; Добавляем суффикс
+          MOV R0, #copy_buffer
+          MOV R1, #suffix
+          CALL pstr_concat
+          MOV [concat_result], R0
+
+          ; Выводим результат
+          MOV R0, #copy_buffer
+          CALL pstr_print
+
+          HALT
+
+
+      ; R0 = адрес строки
+      ; R0 = длина строки
+      pstr_length:
+          LDB R0, [R0]
+          RET
+
+
+      ; R0 = адрес назначения
+      ; R1 = адрес источника
+      pstr_copy:
+          PUSH R2
+          PUSH R3
+          PUSH R4
+          PUSH R5
+
+          MOV R2, R0
+          MOV R3, R1
+
+          LDB R4, [R3]
+          STB [R2], R4
+
+          INC R2
+          INC R3
+
+      pstr_copy_loop:
+          CMP R4, #0
+          JZ pstr_copy_done
+
+          LDB R5, [R3]
+          STB [R2], R5
+
+          INC R2
+          INC R3
+          DEC R4
+
+          JMP pstr_copy_loop
+
+      pstr_copy_done:
+          POP R5
+          POP R4
+          POP R3
+          POP R2
+          RET
+
+
+      ; R0 = первая строка
+      ; R1 = вторая строка
+      ; R0 = 1, если строки равны, иначе 0
+      pstr_equal:
+          PUSH R2
+          PUSH R3
+          PUSH R4
+          PUSH R5
+          PUSH R6
+          PUSH R7
+
+          MOV R2, R0
+          MOV R3, R1
+
+          LDB R4, [R2]
+          LDB R5, [R3]
+
+          CMP R4, R5
+          JNZ pstr_not_equal
+
+          INC R2
+          INC R3
+
+      pstr_equal_loop:
+          CMP R4, #0
+          JZ pstr_equal_yes
+
+          LDB R6, [R2]
+          LDB R7, [R3]
+
+          CMP R6, R7
+          JNZ pstr_not_equal
+
+          INC R2
+          INC R3
+          DEC R4
+
+          JMP pstr_equal_loop
+
+      pstr_equal_yes:
+          MOV R0, #1
+          JMP pstr_equal_done
+
+      pstr_not_equal:
+          MOV R0, #0
+
+      pstr_equal_done:
+          POP R7
+          POP R6
+          POP R5
+          POP R4
+          POP R3
+          POP R2
+          RET
+
+
+      ; R0 = адрес строки назначения
+      ; R1 = адрес добавляемой строки
+      ; R0 = 1 при успехе, 0 при переполнении
+      pstr_concat:
+          PUSH R2
+          PUSH R3
+          PUSH R4
+          PUSH R5
+          PUSH R6
+          PUSH R7
+
+          MOV R2, R0
+          MOV R3, R1
+
+          LDB R4, [R2]
+          LDB R5, [R3]
+
+          MOV R7, R5
+          MOV R6, R4
+          ADD R6, R7
+
+          ; Максимальная длина Pascal-строки — 255
+          CMP R6, #256
+          JC pstr_concat_overflow
+
+          INC R2
+          ADD R2, R4
+          INC R3
+
+      pstr_concat_loop:
+          CMP R5, #0
+          JZ pstr_concat_update_length
+
+          LDB R6, [R3]
+          STB [R2], R6
+
+          INC R2
+          INC R3
+          DEC R5
+
+          JMP pstr_concat_loop
+
+      pstr_concat_update_length:
+          ADD R4, R7
+          STB [R0], R4
+
+          MOV R0, #1
+          JMP pstr_concat_done
+
+      pstr_concat_overflow:
+          MOV R0, #0
+
+      pstr_concat_done:
+          POP R7
+          POP R6
+          POP R5
+          POP R4
+          POP R3
+          POP R2
+          RET
+
+
+      ; R0 = адрес Pascal-строки
+      pstr_print:
+          PUSH R2
+          PUSH R3
+          PUSH R4
+
+          MOV R2, R0
+          LDB R3, [R2]
+
+          INC R2
+
+      pstr_print_loop:
+          CMP R3, #0
+          JZ pstr_print_done
+
+          LDB R4, [R2]
+          OUT PORT[0x84], R4
+
+          INC R2
+          DEC R3
+
+          JMP pstr_print_loop
+
+      pstr_print_done:
+          POP R4
+          POP R3
+          POP R2
+          RET
+
+
+      .section .DATA
+
+      source:
+          .pstr "HELLO"
+
+      other:
+          .pstr "WORLD"
+
+      suffix:
+          .pstr "!"
+
+      copy_buffer:
+          .byte 0, 0, 0, 0, 0, 0, 0, 0
+
+      .align 4
+
+      length_result:
+          .word 0
+
+      equal_result:
+          .word 0
+
+      different_result:
+          .word 0
+
+      concat_result:
+          .word 0
+configuration:
+  translator:
+    entry: _start
+    vectors: []
+  simulator:
+    entry_point: null
+    max_cycles: 30000
+    input_events: []
+machine_code:
+  format: CISC-32; 32-bit words; little-endian; address/hex/mnemonic listing
+  listing: |
+    0100 - 0080000200400000 - MOV R0, #source
+    0108 - 00804338A4010000 - CALL pstr_length
+    0110 - 0000400218400000 - MOV [length_result], R0
+    0118 - 008000020E400000 - MOV R0, #copy_buffer
+    0120 - 0080040200400000 - MOV R1, #source
+    0128 - 00804338AC010000 - CALL pstr_copy
+    0130 - 008000020E400000 - MOV R0, #copy_buffer
+    0138 - 0080040200400000 - MOV R1, #source
+    0140 - 0080433814020000 - CALL pstr_equal
+    0148 - 000040021C400000 - MOV [equal_result], R0
+    0150 - 008000020E400000 - MOV R0, #copy_buffer
+    0158 - 0080040206400000 - MOV R1, #other
+    0160 - 0080433814020000 - CALL pstr_equal
+    0168 - 0000400220400000 - MOV [different_result], R0
+    0170 - 008000020E400000 - MOV R0, #copy_buffer
+    0178 - 008004020C400000 - MOV R1, #suffix
+    0180 - 00804338BC020000 - CALL pstr_concat
+    0188 - 0000400224400000 - MOV [concat_result], R0
+    0190 - 008000020E400000 - MOV R0, #copy_buffer
+    0198 - 0080433874030000 - CALL pstr_print
+    01A0 - 0080E301 - HALT
+    01A4 - 00800104 - LDB R0, [R0]
+    01A8 - 0080E339 - RET
+    01AC - 00800B3A - PUSH R2
+    01B0 - 00800F3A - PUSH R3
+    01B4 - 0080133A - PUSH R4
+    01B8 - 0080173A - PUSH R5
+    01BC - 00000802 - MOV R2, R0
+    01C0 - 00100C02 - MOV R3, R1
+    01C4 - 00B01104 - LDB R4, [R3]
+    01C8 - 00406805 - STB [R2], R4
+    01CC - 00800B15 - INC R2
+    01D0 - 00800F15 - INC R3
+    01D4 - 0080101800000000 - CMP R4, #0
+    01DC - 0080433100020000 - JZ pstr_copy_done
+    01E4 - 00B01504 - LDB R5, [R3]
+    01E8 - 00506805 - STB [R2], R5
+    01EC - 00800B15 - INC R2
+    01F0 - 00800F15 - INC R3
+    01F4 - 00801316 - DEC R4
+    01F8 - 00804330D4010000 - JMP pstr_copy_loop
+    0200 - 0080173B - POP R5
+    0204 - 0080133B - POP R4
+    0208 - 00800F3B - POP R3
+    020C - 00800B3B - POP R2
+    0210 - 0080E339 - RET
+    0214 - 00800B3A - PUSH R2
+    0218 - 00800F3A - PUSH R3
+    021C - 0080133A - PUSH R4
+    0220 - 0080173A - PUSH R5
+    0224 - 00801B3A - PUSH R6
+    0228 - 00801F3A - PUSH R7
+    022C - 00000802 - MOV R2, R0
+    0230 - 00100C02 - MOV R3, R1
+    0234 - 00A01104 - LDB R4, [R2]
+    0238 - 00B01504 - LDB R5, [R3]
+    023C - 00501018 - CMP R4, R5
+    0240 - 0080433298020000 - JNZ pstr_not_equal
+    0248 - 00800B15 - INC R2
+    024C - 00800F15 - INC R3
+    0250 - 0080101800000000 - CMP R4, #0
+    0258 - 0080433188020000 - JZ pstr_equal_yes
+    0260 - 00A01904 - LDB R6, [R2]
+    0264 - 00B01D04 - LDB R7, [R3]
+    0268 - 00701818 - CMP R6, R7
+    026C - 0080433298020000 - JNZ pstr_not_equal
+    0274 - 00800B15 - INC R2
+    0278 - 00800F15 - INC R3
+    027C - 00801316 - DEC R4
+    0280 - 0080433050020000 - JMP pstr_equal_loop
+    0288 - 0080000201000000 - MOV R0, #1
+    0290 - 00804330A0020000 - JMP pstr_equal_done
+    0298 - 0080000200000000 - MOV R0, #0
+    02A0 - 00801F3B - POP R7
+    02A4 - 00801B3B - POP R6
+    02A8 - 0080173B - POP R5
+    02AC - 0080133B - POP R4
+    02B0 - 00800F3B - POP R3
+    02B4 - 00800B3B - POP R2
+    02B8 - 0080E339 - RET
+    02BC - 00800B3A - PUSH R2
+    02C0 - 00800F3A - PUSH R3
+    02C4 - 0080133A - PUSH R4
+    02C8 - 0080173A - PUSH R5
+    02CC - 00801B3A - PUSH R6
+    02D0 - 00801F3A - PUSH R7
+    02D4 - 00000802 - MOV R2, R0
+    02D8 - 00100C02 - MOV R3, R1
+    02DC - 00A01104 - LDB R4, [R2]
+    02E0 - 00B01504 - LDB R5, [R3]
+    02E4 - 00501C02 - MOV R7, R5
+    02E8 - 00401802 - MOV R6, R4
+    02EC - 00701810 - ADD R6, R7
+    02F0 - 0080181800010000 - CMP R6, #256
+    02F8 - 0080433450030000 - JC pstr_concat_overflow
+    0300 - 00800B15 - INC R2
+    0304 - 00400810 - ADD R2, R4
+    0308 - 00800F15 - INC R3
+    030C - 0080141800000000 - CMP R5, #0
+    0314 - 0080433138030000 - JZ pstr_concat_update_length
+    031C - 00B01904 - LDB R6, [R3]
+    0320 - 00606805 - STB [R2], R6
+    0324 - 00800B15 - INC R2
+    0328 - 00800F15 - INC R3
+    032C - 00801716 - DEC R5
+    0330 - 008043300C030000 - JMP pstr_concat_loop
+    0338 - 00701010 - ADD R4, R7
+    033C - 00406005 - STB [R0], R4
+    0340 - 0080000201000000 - MOV R0, #1
+    0348 - 0080433058030000 - JMP pstr_concat_done
+    0350 - 0080000200000000 - MOV R0, #0
+    0358 - 00801F3B - POP R7
+    035C - 00801B3B - POP R6
+    0360 - 0080173B - POP R5
+    0364 - 0080133B - POP R4
+    0368 - 00800F3B - POP R3
+    036C - 00800B3B - POP R2
+    0370 - 0080E339 - RET
+    0374 - 00800B3A - PUSH R2
+    0378 - 00800F3A - PUSH R3
+    037C - 0080133A - PUSH R4
+    0380 - 00000802 - MOV R2, R0
+    0384 - 00A00D04 - LDB R3, [R2]
+    0388 - 00800B15 - INC R2
+    038C - 00800C1800000000 - CMP R3, #0
+    0394 - 00804331B8030000 - JZ pstr_print_done
+    039C - 00A01104 - LDB R4, [R2]
+    03A0 - 0040A04184000000 - OUT PORT[0x84], R4
+    03A8 - 00800B15 - INC R2
+    03AC - 00800F16 - DEC R3
+    03B0 - 008043308C030000 - JMP pstr_print_loop
+    03B8 - 0080133B - POP R4
+    03BC - 00800F3B - POP R3
+    03C0 - 00800B3B - POP R2
+    03C4 - 0080E339 - RET
+    4000 - 0548454C4C4F - .PSTR "HELLO"
+    4006 - 05574F524C44 - .PSTR "WORLD"
+    400C - 0121 - .PSTR "!"
+    400E - 0000000000000000 - .BYTE 0, 0, 0, 0, 0, 0, 0, 0
+    4018 - 00000000 - .WORD 0
+    401C - 00000000 - .WORD 0
+    4020 - 00000000 - .WORD 0
+    4024 - 00000000 - .WORD 0
+  symbols: |
+    0100 _start
+    01A4 pstr_length
+    01AC pstr_copy
+    01D4 1_pstr_demo::pstr_copy_loop
+    01D4 pstr_copy_loop
+    0200 1_pstr_demo::pstr_copy_done
+    0200 pstr_copy_done
+    0214 pstr_equal
+    0250 1_pstr_demo::pstr_equal_loop
+    0250 pstr_equal_loop
+    0288 1_pstr_demo::pstr_equal_yes
+    0288 pstr_equal_yes
+    0298 1_pstr_demo::pstr_not_equal
+    0298 pstr_not_equal
+    02A0 1_pstr_demo::pstr_equal_done
+    02A0 pstr_equal_done
+    02BC pstr_concat
+    030C 1_pstr_demo::pstr_concat_loop
+    030C pstr_concat_loop
+    0338 1_pstr_demo::pstr_concat_update_length
+    0338 pstr_concat_update_length
+    0350 1_pstr_demo::pstr_concat_overflow
+    0350 pstr_concat_overflow
+    0358 1_pstr_demo::pstr_concat_done
+    0358 pstr_concat_done
+    0374 pstr_print
+    038C 1_pstr_demo::pstr_print_loop
+    038C pstr_print_loop
+    03B8 1_pstr_demo::pstr_print_done
+    03B8 pstr_print_done
+    4000 1_pstr_demo::source
+    4000 source
+    4006 1_pstr_demo::other
+    4006 other
+    400C 1_pstr_demo::suffix
+    400C suffix
+    400E 1_pstr_demo::copy_buffer
+    400E copy_buffer
+    4018 1_pstr_demo::length_result
+    4018 length_result
+    401C 1_pstr_demo::equal_result
+    401C equal_result
+    4020 1_pstr_demo::different_result
+    4020 different_result
+    4024 1_pstr_demo::concat_result
+    4024 concat_result
+  memory_image:
+    size_bytes: 65536
+    sha256: 24d9d2da62ab9080b8a1f5b497b2f27f188432a9453a37a6f324167aa39e3da1
+    encoding: gzip+base64
+    content: |-
+      H4sIAAAAAAAC/+3RsW7TQBgH8LPjoEoN1KgtCWpRQeIBCuqQNotRQGKI1IgFxo6MHXgADwwMPACj
+      B0aGjAx9DN6AF+HOjkKIMsGAEL+fdDrZn+++/51DFv5vdchDlebp+HN7F1U+qrr3d9q5WNW/ZNvf
+      H+TduuONdbc26g836oNl/WZZf/xLfTp+10vz9yzUWRHn81DvXoR6L479OIYXIezkoRzkYXG3CNXb
+      fqwfxnoc5ag72/RJSHsvDoswX6/v34u102/teYaT+BzHXhy7k6196qM4Tn72a2K/ds/Yp54+/ZR6
+      bOn9Ib1v7sdvHxTherTl2y7HPO/OnXXrTpvlc7fPScx0NPmznMfxX43ymKEMdczRnnt6Nu8ts1Q7
+      ZZfnYJV9nGqLmP1q/d6Gbd5Bql2XZaiu+uu53/R+I3fK2twuuh6DVf+vaa+Uv2qevQ+rO2v7f2z7
+      bOwJAAAAAAAAAAAAAAAAAAD88/ovX8xml/3Xl69mz7NH7gMAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgL/jBwjrNl8AAAEA
+input:
+  events: []
+output:
+  hex: 48454c4c4f21
+  utf8: HELLO!
+journal:
+  summary:
+    entry_point: '0x0100'
+    cycles: '611'
+    instructions_completed: '276'
+    fetched_words: '455'
+    memory_stalls: '95'
+    execution_stalls: '135'
+    data_hazard_stalls: '16'
+    branch_flushes: '36'
+    forwarding_events: '25'
+    interrupts_accepted: '0'
+    max_interrupt_depth: '0'
+    input_overruns: '0'
+    output_bytes: '6'
+    halted: 'true'
+    stop_reason: halted
+    output: '''HELLO!'''
+  excerpt:
+  - CYCLE 000001
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000100 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000002
+  - '  IF    : 0x0100 CODE=0080000200400000 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : -'
+  - '  REGISTERS: PC=00000108 SP=00010000 FLAGS=00(------) R0=00000000 R1=00000000 R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00000000 MDR=00000000'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000509
+  - '  IF    : 0x03AC CODE=00800F16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x03A8 CODE=00800B15 INC[EXECUTE] R2'
+  - '  WB    : 0x03A0 CODE=0040A04184000000 OUT[WRITEBACK] PORT[0x84], R4'
+  - '  REGISTERS: PC=000003B0 SP=0000FFF0 FLAGS=04(--C---) R0=0000400E R1=0000400C R2=0000400F R3=00000006 R4=00000048
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000400F MDR=00000048'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x48 char=''H'''
+  - CYCLE 000524
+  - '  IF    : 0x03AC CODE=00800F16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x03A8 CODE=00800B15 INC[EXECUTE] R2'
+  - '  WB    : 0x03A0 CODE=0040A04184000000 OUT[WRITEBACK] PORT[0x84], R4'
+  - '  REGISTERS: PC=000003B0 SP=0000FFF0 FLAGS=04(--C---) R0=0000400E R1=0000400C R2=00004010 R3=00000005 R4=00000045
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004010 MDR=00000045'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x45 char=''E'''
+  - CYCLE 000539
+  - '  IF    : 0x03AC CODE=00800F16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x03A8 CODE=00800B15 INC[EXECUTE] R2'
+  - '  WB    : 0x03A0 CODE=0040A04184000000 OUT[WRITEBACK] PORT[0x84], R4'
+  - '  REGISTERS: PC=000003B0 SP=0000FFF0 FLAGS=04(--C---) R0=0000400E R1=0000400C R2=00004011 R3=00000004 R4=0000004C
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004011 MDR=0000004C'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x4C char=''L'''
+  - CYCLE 000554
+  - '  IF    : 0x03AC CODE=00800F16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x03A8 CODE=00800B15 INC[EXECUTE] R2'
+  - '  WB    : 0x03A0 CODE=0040A04184000000 OUT[WRITEBACK] PORT[0x84], R4'
+  - '  REGISTERS: PC=000003B0 SP=0000FFF0 FLAGS=04(--C---) R0=0000400E R1=0000400C R2=00004012 R3=00000003 R4=0000004C
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004012 MDR=0000004C'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x4C char=''L'''
+  - CYCLE 000569
+  - '  IF    : 0x03AC CODE=00800F16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x03A8 CODE=00800B15 INC[EXECUTE] R2'
+  - '  WB    : 0x03A0 CODE=0040A04184000000 OUT[WRITEBACK] PORT[0x84], R4'
+  - '  REGISTERS: PC=000003B0 SP=0000FFF0 FLAGS=04(--C---) R0=0000400E R1=0000400C R2=00004013 R3=00000002 R4=0000004F
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004013 MDR=0000004F'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x4F char=''O'''
+  - CYCLE 000584
+  - '  IF    : 0x03AC CODE=00800F16 FETCH'
+  - '  ID    : -'
+  - '  EX/MEM: 0x03A8 CODE=00800B15 INC[EXECUTE] R2'
+  - '  WB    : 0x03A0 CODE=0040A04184000000 OUT[WRITEBACK] PORT[0x84], R4'
+  - '  REGISTERS: PC=000003B0 SP=0000FFF0 FLAGS=04(--C---) R0=0000400E R1=0000400C R2=00004014 R3=00000001 R4=00000021
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=00004014 MDR=00000021'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - '  IO: OUT port=0x84 value=0x21 char=''!'''
+  - CYCLE 000610
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x01A0 CODE=0080E301 HALT[WRITEBACK]'
+  - '  REGISTERS: PC=000001AC SP=00010000 FLAGS=05(Z-C---) R0=0000400E R1=0000400C R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFFC MDR=000001A0'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - CYCLE 000611
+  - '  IF    : -'
+  - '  ID    : -'
+  - '  EX/MEM: -'
+  - '  WB    : 0x01A0 CODE=0080E301 HALT[HALTED]'
+  - '  REGISTERS: PC=000001AC SP=00010000 FLAGS=05(Z-C---) R0=0000400E R1=0000400C R2=00000000 R3=00000000 R4=00000000
+    R5=00000000 R6=00000000 R7=00000000'
+  - '  DATAPATH: MAR=0000FFFC MDR=000001A0'
+  - '  INTERRUPTS: state=IDLE depth=0 pending=0 input_ready=0'
+  - SIMULATION SUMMARY
+  - entry_point=0x0100
+  - cycles=611
+  - instructions_completed=276
+  - fetched_words=455
+  - memory_stalls=95
+  - execution_stalls=135
+  - data_hazard_stalls=16
+  - branch_flushes=36
+  - forwarding_events=25
+  - interrupts_accepted=0
+  - max_interrupt_depth=0
+  - input_overruns=0
+  - output_bytes=6
+  - halted=true
+  - stop_reason=halted
+  - output='HELLO!'

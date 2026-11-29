@@ -1,0 +1,5 @@
+pytest>=8.0
+PyYAML>=6.0
+ruff>=0.14
+mypy>=1.19
+types-PyYAML>=6.0

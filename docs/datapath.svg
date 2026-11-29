@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="970" viewBox="0 0 1760 970">
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 z" fill="#111"/></marker><marker id="arrowStart" markerWidth="9" markerHeight="9" refX="1" refY="3" orient="auto"><path d="M9 0 L9 6 L0 3 z" fill="#111"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="38" y="45" font-family="Arial" font-size="29" font-weight="bold" fill="#111">DataPath CISC-32</text>
+<text x="38" y="78" font-family="Arial" font-size="16" fill="#333">Сплошные стрелки — данные и адреса; пунктир — сгруппированные управляющие сигналы.</text>
+<polyline points="220,175 290,175" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="255" y="155" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">адрес выборки</text>
+<polyline points="435,175 500,175" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="468" y="155" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">адрес</text>
+<polyline points="630,175 690,175" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="660" y="155" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">адрес / R-W</text>
+<polyline points="910,175 970,175" fill="none" stroke="#111" stroke-width="2" marker-start="url(#arrowStart)" marker-end="url(#arrow)"/>
+<text x="940" y="155" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">данные</text>
+<polyline points="1115,175 1160,175" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1138" y="155" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">слово команды</text>
+<polyline points="270,445 350,435" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="310" y="420" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">операнд A</text>
+<polyline points="270,480 300,480 300,560 650,560" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="470" y="545" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">операнд B</text>
+<polyline points="1042,220 1145,220 1145,690 835,690 835,560 815,560" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1135" y="670" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">данные из памяти</text>
+<polyline points="500,435 950,455" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="725" y="415" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">A</text>
+<polyline points="815,560 900,560 900,500 950,500" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="885" y="540" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">B</text>
+<polyline points="1040,530 1040,590" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1067" y="565" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">флаги</text>
+<polyline points="1130,475 1250,475" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1190" y="455" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">результат</text>
+<polyline points="1415,475 1470,475" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1442" y="455" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">WB</text>
+<polyline points="1580,530 1580,590" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1608" y="565" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">OUT</text>
+<polyline points="160,535 160,700" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="190" y="665" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">база / индекс</text>
+<polyline points="275,745 280,745 280,250 362,250 362,220" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="280" y="270" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">эффективный адрес</text>
+<polyline points="1130,625 1190,625 1190,815 1250,815" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+<text x="1160" y="605" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">условия ветвлений</text>
+<polyline points="1250,835 1190,835 1190,815 1100,815" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+<text x="1170" y="855" font-family="Arial" font-size="14" fill="#111" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">группы управляющих сигналов</text>
+<rect x="35" y="130" width="185" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="127.5" y="169.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">PC + Fetcher</text>
+<text x="127.5" y="193.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">выбор слов IF</text>
+<rect x="290" y="130" width="145" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="362.5" y="169.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">MUX адреса</text>
+<text x="362.5" y="193.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">PC / EA</text>
+<rect x="500" y="130" width="130" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="565.0" y="169.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">MAR</text>
+<text x="565.0" y="193.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">адрес памяти</text>
+<rect x="690" y="110" width="220" height="130" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="800.0" y="157.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Общая память</text>
+<text x="800.0" y="181.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">64 KiB · один порт</text>
+<text x="800.0" y="205.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">.text / .data / stack</text>
+<rect x="970" y="130" width="145" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1042.5" y="169.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">MDR</text>
+<text x="1042.5" y="193.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">слово данных</text>
+<rect x="1160" y="130" width="175" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1247.5" y="169.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">IF/ID</text>
+<text x="1247.5" y="193.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">слово инструкции</text>
+<rect x="35" y="410" width="235" height="125" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="152.5" y="466.5" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Регистровый файл</text>
+<text x="152.5" y="490.5" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">R0–R7 · PC · SP · FLAGS</text>
+<rect x="350" y="395" width="150" height="80" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="425.0" y="429.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">MUX A</text>
+<text x="425.0" y="453.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">операнд ALU</text>
+<rect x="650" y="520" width="165" height="80" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="732.5" y="554.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">MUX B</text>
+<text x="732.5" y="578.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">RF / MDR / IN</text>
+<rect x="950" y="420" width="180" height="110" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1040.0" y="469.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">ALU · 32 бита</text>
+<text x="1040.0" y="493.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">арифметика / логика</text>
+<rect x="950" y="590" width="180" height="70" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1040.0" y="619.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Регистр FLAGS</text>
+<text x="1040.0" y="643.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">Z / N / C / V / IE</text>
+<rect x="1250" y="430" width="165" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1332.5" y="469.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">MUX результата</text>
+<text x="1332.5" y="493.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">выбор WB</text>
+<rect x="1470" y="410" width="220" height="120" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1580.0" y="464.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Шина записи</text>
+<text x="1580.0" y="488.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">R0–R7 / PC / MDR</text>
+<rect x="1470" y="590" width="220" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1580.0" y="629.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Порты I/O</text>
+<text x="1580.0" y="653.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">IN 0x80 · OUT 0x84</text>
+<rect x="45" y="700" width="230" height="90" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="160.0" y="739.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Вычислитель адреса</text>
+<text x="160.0" y="763.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">ABS / IND / BASE+disp</text>
+<rect x="700" y="780" width="400" height="70" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="900.0" y="809.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Шина управления</text>
+<text x="900.0" y="833.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">REG · ALU · MEM · PC · WB · stall/flush</text>
+<rect x="250" y="870" width="430" height="70" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="465.0" y="899.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">Регистры конвейера</text>
+<text x="465.0" y="923.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">IF/ID · ID · EX/MEM · WB</text>
+<rect x="1250" y="760" width="440" height="110" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1470.0" y="809.0" font-family="Arial" font-size="17" font-weight="700" fill="#111" text-anchor="middle">ControlUnit · HW</text>
+<text x="1470.0" y="833.0" font-family="Arial" font-size="17" font-weight="400" fill="#111" text-anchor="middle">декодирование / автомат состояний</text>
+</svg>

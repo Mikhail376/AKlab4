@@ -1,0 +1,41 @@
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+
+# Test, lint and type-check caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Generated build products
+/build/
+*.bin
+*.o.json
+*.lst
+*.map
+*.log
+test-results.txt
+test-results.xml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary patch notes
+PATCH_README.txt
+QUALITY_PATCH_README.txt
+*_PATCH_README.txt
